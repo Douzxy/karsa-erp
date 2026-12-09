@@ -35,14 +35,14 @@
                         </div>
 
                         <table class="table table-sm table-bordered">
-                            <thead style="background-color: #0F2942; color: #ffffff;">
+                            <thead>
                                 <tr>
-                                    <th>SKU</th>
-                                    <th>Product</th>
-                                    <th>Batch / Lot</th>
-                                    <th>BPOM No.</th>
-                                    <th>Expiry</th>
-                                    <th class="text-end">Qty</th>
+                                    <th style="background-color: #0F2942 !important; color: #FFFFFF !important;">SKU</th>
+                                    <th style="background-color: #0F2942 !important; color: #FFFFFF !important;">Product</th>
+                                    <th style="background-color: #0F2942 !important; color: #FFFFFF !important;">Batch / Lot</th>
+                                    <th style="background-color: #0F2942 !important; color: #FFFFFF !important;">BPOM No.</th>
+                                    <th style="background-color: #0F2942 !important; color: #FFFFFF !important;">Expiry</th>
+                                    <th class="text-end" style="background-color: #0F2942 !important; color: #FFFFFF !important;">Qty</th>
                                 </tr>
                             </thead>
                             <tbody>
