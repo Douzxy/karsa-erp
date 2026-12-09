@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_karsa_integration_log" model="ir.sequence">
+        <field name="name">Karsa Integration Log Sequence</field>
+        <field name="code">karsa.integration.log</field>
+        <field name="prefix">KRS-INT/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_karsa" model="ir.ui.view">
+        <field name="name">sale.order.form.karsa</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@id='action_confirm']" position="before">
+                <button name="action_approve_order"
+                        string="Approve Order"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="not karsa_require_approval or karsa_is_approved"/>
+            </xpath>
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="karsa_channel"/>
+                <field name="karsa_force_approval"/>
+                <field name="karsa_require_approval" invisible="1"/>
+                <field name="karsa_is_approved" readonly="1" invisible="not karsa_require_approval"/>
+                <field name="karsa_approved_by_id" invisible="not karsa_is_approved"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

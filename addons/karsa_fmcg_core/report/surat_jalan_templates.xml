@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_surat_jalan_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="row mb-3 pb-2 border-bottom">
+                            <div class="col-7">
+                                <h2 class="mb-0" style="color: #0F2942;">SURAT JALAN / DELIVERY NOTE</h2>
+                                <div class="text-muted small">PT Karsa Niaga Nusantara &#8226; Omnichannel FMCG Distribution</div>
+                            </div>
+                            <div class="col-5 text-end">
+                                <h4 class="mb-0" t-field="o.name"/>
+                                <span class="badge bg-info" t-field="o.state"/>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <strong>Kepada / Recipient:</strong><br/>
+                                <span t-field="o.partner_id.name"/><br/>
+                                <span t-field="o.partner_id.street"/><br/>
+                                <span t-field="o.partner_id.city"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Source Document:</strong> <span t-field="o.origin"/><br/>
+                                <strong>Scheduled Date:</strong> <span t-field="o.scheduled_date"/><br/>
+                                <strong>Courier:</strong> <span t-field="o.karsa_courier"/><br/>
+                                <strong>AWB / Resi:</strong> <span t-field="o.karsa_awb_number"/><br/>
+                                <strong>Warehouse QC:</strong>
+                                <span t-if="o.karsa_qc_passed">PASSED</span>
+                                <span t-else="">Pending / Standard</span>
+                            </div>
+                        </div>
+
+                        <table class="table table-sm table-bordered">
+                            <thead style="background-color: #0F2942; color: #ffffff;">
+                                <tr>
+                                    <th>SKU</th>
+                                    <th>Product</th>
+                                    <th>Batch / Lot</th>
+                                    <th>BPOM No.</th>
+                                    <th>Expiry</th>
+                                    <th class="text-end">Qty</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="o.move_line_ids" t-as="ml">
+                                    <tr>
+                                        <td><span t-field="ml.product_id.default_code"/></td>
+                                        <td><span t-field="ml.product_id.name"/></td>
+                                        <td><span t-field="ml.lot_id.name"/></td>
+                                        <td><span t-field="ml.lot_id.karsa_bpom_no"/></td>
+                                        <td><span t-field="ml.lot_id.expiration_date"/></td>
+                                        <td class="text-end"><span t-field="ml.quantity"/> <span t-field="ml.product_uom_id.name"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <div class="row mt-5 pt-4 text-center">
+                            <div class="col-4">
+                                <div>Warehouse / Admin</div>
+                                <div class="mt-5 border-top pt-1">( ___________________ )</div>
+                            </div>
+                            <div class="col-4">
+                                <div>Driver / Ekspedisi</div>
+                                <div class="mt-5 border-top pt-1">( ___________________ )</div>
+                            </div>
+                            <div class="col-4">
+                                <div>Penerima / Customer</div>
+                                <div class="mt-5 border-top pt-1">( ___________________ )</div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

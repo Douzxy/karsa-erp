@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_karsa" model="ir.ui.view">
+        <field name="name">stock.picking.form.karsa</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="karsa_courier"/>
+                <field name="karsa_awb_number"/>
+                <field name="karsa_require_qc"/>
+                <field name="karsa_qc_passed" invisible="not karsa_require_qc"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_production_lot_form_karsa" model="ir.ui.view">
+        <field name="name">stock.lot.form.karsa</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='ref']" position="after">
+                <field name="karsa_bpom_no"/>
+                <field name="karsa_days_to_expiry"/>
+                <field name="karsa_is_expired"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

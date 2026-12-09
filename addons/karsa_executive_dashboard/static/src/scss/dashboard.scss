@@ -1,0 +1,90 @@
+.karsa_dashboard {
+    padding: 24px;
+    background-color: #f8fafc;
+    min-height: 100%;
+    overflow-y: auto;
+}
+
+.karsa_header_mark {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+}
+
+.karsa_title {
+    color: #0f2942;
+    font-weight: 700;
+    font-size: 1.45rem;
+}
+
+.karsa_kpi_card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    border-left: 4px solid #0f2942;
+}
+
+.karsa_kpi_card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(15, 41, 66, 0.08);
+}
+
+.karsa_kpi_card.kpi_teal { border-left-color: #0d9488; }
+.karsa_kpi_card.kpi_amber { border-left-color: #d97706; }
+.karsa_kpi_card.kpi_red { border-left-color: #dc2626; }
+.karsa_kpi_card.kpi_slate { border-left-color: #475569; }
+
+.kpi_label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
+}
+
+.kpi_value {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: #0f2942;
+    margin: 4px 0;
+}
+
+.kpi_split {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.kpi_sub {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+.karsa_panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px 18px;
+}
+
+.karsa_panel_header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.karsa_panel_header h5 {
+    color: #0f2942;
+    font-weight: 700;
+    font-size: 0.98rem;
+}
+
+.karsa_clickable {
+    cursor: pointer;
+}

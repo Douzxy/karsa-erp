@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="karsa_executive_dashboard.Main">
+        <div class="karsa_dashboard o_action">
+            <div class="karsa_header d-flex flex-wrap justify-content-between align-items-center mb-4">
+                <div class="d-flex align-items-center gap-3">
+                    <img src="/karsa_branding/static/img/mark.png" alt="Karsa ERP" class="karsa_header_mark"/>
+                    <div>
+                        <h2 class="mb-0 karsa_title">Karsa Executive Command Center</h2>
+                        <div class="text-muted small">
+                            <t t-esc="state.data.company_name"/> &#8226; Omnichannel FMCG &amp; Distribution Operations
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-2 mt-md-0">
+                    <button class="btn btn-outline-secondary btn-sm" t-on-click="() => this.openList('sale.order', 'All Sales Orders')">
+                        Sales Orders
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" t-on-click="() => this.openList('stock.picking', 'Deliveries', [['picking_type_code', '=', 'outgoing']])">
+                        Warehouse
+                    </button>
+                    <button class="btn btn-primary btn-sm" t-on-click="() => this.loadData()">
+                        Refresh Live Data
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-sm-6 col-xl-4">
+                    <div class="karsa_kpi_card kpi_navy" t-on-click="() => this.openList('sale.order', 'Confirmed Sales Orders', [['state', '=', 'sale']])">
+                        <div class="kpi_label">Confirmed Sales Revenue</div>
+                        <div class="kpi_value"><t t-esc="formatMoney(state.data.kpis.confirmed_revenue)"/></div>
+                        <div class="kpi_sub"><t t-esc="state.data.kpis.confirmed_so_count || 0"/> confirmed order(s)</div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-4">
+                    <div class="karsa_kpi_card kpi_amber" t-on-click="() => this.openList('sale.order', 'Pending Manager Approval', [['state', 'in', ['draft', 'sent']], ['karsa_require_approval', '=', true], ['karsa_is_approved', '=', false]])">
+                        <div class="kpi_label">Pending Manager Approval</div>
+                        <div class="kpi_value"><t t-esc="state.data.kpis.pending_approval_count || 0"/></div>
+                        <div class="kpi_sub">Orders &gt;= Rp 25.000.000 awaiting sign-off</div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-4">
+                    <div class="karsa_kpi_card kpi_teal" t-on-click="() => this.openList('stock.picking', 'Outgoing Deliveries', [['picking_type_code', '=', 'outgoing'], ['state', 'in', ['confirmed', 'assigned']]])">
+                        <div class="kpi_label">Ready Outgoing Deliveries</div>
+                        <div class="kpi_value"><t t-esc="state.data.kpis.ready_deliveries_count || 0"/></div>
+                        <div class="kpi_sub">Warehouse QC &amp; FEFO guarded dispatches</div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-4">
+                    <div class="karsa_kpi_card kpi_red" t-on-click="() => this.openList('stock.lot', 'Batches &amp; Expiry Watchlist', [['expiration_date', '!=', false]])">
+                        <div class="kpi_label">Batch Expiry Alerts</div>
+                        <div class="kpi_value">
+                            <t t-esc="state.data.kpis.expired_lot_count || 0"/> expired
+                            <span class="kpi_split">/ <t t-esc="state.data.kpis.expiring_soon_lot_count || 0"/> &lt;30d</span>
+                        </div>
+                        <div class="kpi_sub">FEFO compliance &amp; BPOM lot tracking</div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-4">
+                    <div class="karsa_kpi_card kpi_slate" t-on-click="() => this.openList('purchase.order', 'Procurement Orders')">
+                        <div class="kpi_label">Active Purchase Orders</div>
+                        <div class="kpi_value"><t t-esc="state.data.kpis.open_po_count || 0"/></div>
+                        <div class="kpi_sub">Maklon &amp; raw material restock pipeline</div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-4">
+                    <div class="karsa_kpi_card kpi_teal" t-on-click="() => this.openList('karsa.integration.log', 'Omnichannel API Logs')">
+                        <div class="kpi_label">Omnichannel API &amp; Sync</div>
+                        <div class="kpi_value">
+                            <t t-esc="state.data.kpis.sync_success_count || 0"/> OK
+                            <span class="kpi_split">/ <t t-esc="state.data.kpis.sync_pending_count || 0"/> queued</span>
+                        </div>
+                        <div class="kpi_sub"><t t-esc="state.data.kpis.sync_failed_count || 0"/> failed job(s)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Operational Panels -->
+            <div class="row g-3">
+                <div class="col-12 col-lg-7">
+                    <div class="karsa_panel">
+                        <div class="karsa_panel_header">
+                            <h5 class="mb-0">Recent Sales Orders</h5>
+                            <button class="btn btn-link btn-sm p-0" t-on-click="() => this.openList('sale.order', 'Sales Orders')">View All</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover table-sm mb-0 align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Order</th>
+                                        <th>Customer</th>
+                                        <th>Channel</th>
+                                        <th class="text-end">Total</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="state.data.recent_orders" t-as="so" t-key="so.id">
+                                        <tr class="karsa_clickable" t-on-click="() => this.openRecord('sale.order', so.id)">
+                                            <td class="fw-semibold"><t t-esc="so.name"/></td>
+                                            <td><t t-esc="so.partner_name"/></td>
+                                            <td><span class="badge bg-light text-dark border"><t t-esc="so.channel"/></span></td>
+                                            <td class="text-end"><t t-esc="formatMoney(so.amount_total)"/></td>
+                                            <td>
+                                                <span t-if="so.needs_approval" class="badge bg-warning text-dark">Needs Approval</span>
+                                                <span t-elif="so.state === 'sale'" class="badge bg-success">Confirmed</span>
+                                                <span t-else="" class="badge bg-secondary"><t t-esc="so.state"/></span>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-5">
+                    <div class="karsa_panel mb-3">
+                        <div class="karsa_panel_header">
+                            <h5 class="mb-0">FEFO Batch &amp; BPOM Expiry Watchlist</h5>
+                            <button class="btn btn-link btn-sm p-0" t-on-click="() => this.openList('stock.lot', 'Lots / Batches')">View Lots</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover table-sm mb-0 align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Batch</th>
+                                        <th>Product</th>
+                                        <th>Expiry</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="state.data.expiry_watchlist" t-as="lot" t-key="lot.id">
+                                        <tr class="karsa_clickable" t-on-click="() => this.openRecord('stock.lot', lot.id)">
+                                            <td class="fw-semibold"><t t-esc="lot.name"/></td>
+                                            <td class="text-truncate" style="max-width: 150px;"><t t-esc="lot.product_name"/></td>
+                                            <td><t t-esc="lot.expiration_date"/></td>
+                                            <td>
+                                                <span t-if="lot.is_expired" class="badge bg-danger">EXPIRED</span>
+                                                <span t-elif="lot.days_left &lt;= 30" class="badge bg-warning text-dark"><t t-esc="lot.days_left"/>d left</span>
+                                                <span t-else="" class="badge bg-success"><t t-esc="lot.days_left"/>d left</span>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="karsa_panel">
+                        <div class="karsa_panel_header">
+                            <h5 class="mb-0">Omnichannel API Audit Feed</h5>
+                            <button class="btn btn-link btn-sm p-0" t-on-click="() => this.openList('karsa.integration.log', 'API Audit Logs')">View Logs</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover table-sm mb-0 align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Ref</th>
+                                        <th>Endpoint</th>
+                                        <th>Dir</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="state.data.recent_logs" t-as="log" t-key="log.id">
+                                        <tr class="karsa_clickable" t-on-click="() => this.openRecord('karsa.integration.log', log.id)">
+                                            <td class="fw-semibold"><t t-esc="log.reference"/></td>
+                                            <td><t t-esc="log.endpoint_name"/></td>
+                                            <td><t t-esc="log.direction"/></td>
+                                            <td>
+                                                <span t-if="log.state === 'success'" class="badge bg-success">OK (<t t-esc="log.http_status"/>)</span>
+                                                <span t-elif="log.state === 'duplicate'" class="badge bg-warning text-dark">Duplicate</span>
+                                                <span t-else="" class="badge bg-danger"><t t-esc="log.state"/></span>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

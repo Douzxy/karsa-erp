@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="karsa_web_layout" inherit_id="web.layout" name="Karsa ERP Web Layout">
+        <xpath expr="//title" position="replace">
+            <title t-esc="title or 'Karsa ERP'"/>
+        </xpath>
+        <xpath expr="//link[@rel='shortcut icon']" position="replace">
+            <link type="image/x-icon" rel="shortcut icon" t-att-href="x_icon or '/karsa_branding/static/img/favicon.ico'"/>
+        </xpath>
+    </template>
+
+    <template id="karsa_login_layout" inherit_id="web.login_layout" name="Karsa ERP Login Layout">
+        <xpath expr="//div[contains(@t-attf-class, 'o_database_list')]" position="attributes">
+            <attribute name="style">max-width: 390px;</attribute>
+            <attribute name="t-attf-class">card border mx-auto bg-white shadow-sm rounded-3 p-2 {{login_card_classes}} o_database_list</attribute>
+        </xpath>
+        <xpath expr="//a[@href='https://www.odoo.com?utm_source=db&amp;utm_medium=auth']" position="replace">
+            <span class="text-muted">Karsa ERP &#8226; PT Karsa Niaga Nusantara</span>
+        </xpath>
+    </template>
+</odoo>

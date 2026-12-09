@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: karsa_erp_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+      POSTGRES_USER: ${POSTGRES_USER:-karsa}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-karsa_secure_dev}
+    volumes:
+      - karsa-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-karsa} -d ${POSTGRES_DB:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  odoo:
+    image: odoo:18.0
+    container_name: karsa_erp_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${ODOO_PORT:-8069}:8069"
+      - "${ODOO_LONGPOLLING_PORT:-8072}:8072"
+    environment:
+      HOST: db
+      USER: ${POSTGRES_USER:-karsa}
+      PASSWORD: ${POSTGRES_PASSWORD:-karsa_secure_dev}
+    volumes:
+      - ./config:/etc/odoo
+      - ./addons:/mnt/extra-addons
+      - karsa-web-data:/var/lib/odoo
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: karsa_erp_tunnel
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    depends_on:
+      - odoo
+    command: tunnel --no-autoupdate --url http://odoo:8069
+
+volumes:
+  karsa-db-data:
+  karsa-web-data:

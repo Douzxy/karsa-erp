@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_karsa_endpoint_user,karsa.integration.endpoint.user,model_karsa_integration_endpoint,base.group_user,1,0,0,0
+access_karsa_endpoint_manager,karsa.integration.endpoint.manager,model_karsa_integration_endpoint,sales_team.group_sale_manager,1,1,1,1
+access_karsa_log_user,karsa.integration.log.user,model_karsa_integration_log,base.group_user,1,0,0,0
+access_karsa_log_manager,karsa.integration.log.manager,model_karsa_integration_log,sales_team.group_sale_manager,1,1,1,1
+access_karsa_sync_job_user,karsa.sync.job.user,model_karsa_sync_job,base.group_user,1,0,0,0
+access_karsa_sync_job_manager,karsa.sync.job.manager,model_karsa_sync_job,sales_team.group_sale_manager,1,1,1,1

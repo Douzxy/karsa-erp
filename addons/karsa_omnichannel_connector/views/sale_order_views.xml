@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_karsa_omnichannel" model="ir.ui.view">
+        <field name="name">sale.order.form.karsa.omnichannel</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="karsa_fmcg_core.view_order_form_karsa"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='karsa_channel']" position="after">
+                <field name="karsa_external_order_id"/>
+                <field name="karsa_external_channel"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

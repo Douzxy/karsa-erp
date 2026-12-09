@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_karsa_executive_dashboard" model="ir.actions.client">
+        <field name="name">Karsa Executive Dashboard</field>
+        <field name="tag">karsa_executive_dashboard.main</field>
+    </record>
+
+    <menuitem id="menu_karsa_dashboard_root"
+              name="Karsa Dashboard"
+              action="action_karsa_executive_dashboard"
+              sequence="1"/>
+
+    <function model="res.company" name="_karsa_ensure_idr_currency"/>
+</odoo>

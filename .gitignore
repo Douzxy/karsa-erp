@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+backups/
+.vscode/
+.idea/
+*.log
+.DS_Store
+*.swp
+*.swo
