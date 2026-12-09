@@ -10,6 +10,7 @@
                         string="Approve Order"
                         type="object"
                         class="btn-secondary"
+                        groups="sales_team.group_sale_manager"
                         invisible="not karsa_require_approval or karsa_is_approved"/>
             </xpath>
             <xpath expr="//field[@name='payment_term_id']" position="after">

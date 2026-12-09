@@ -1,5 +1,5 @@
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
 
 class SaleOrderKarsa(models.Model):
@@ -46,6 +46,12 @@ class SaleOrderKarsa(models.Model):
             order.karsa_require_approval = bool(order.karsa_force_approval or over_limit)
 
     def action_approve_order(self):
+        if not self.env.su and not self.env.user.has_group(
+            "sales_team.group_sale_manager"
+        ):
+            raise AccessError(
+                "Only a Sales Manager can approve high-value Sales Orders."
+            )
         for order in self:
             order.write(
                 {
@@ -54,7 +60,9 @@ class SaleOrderKarsa(models.Model):
                 }
             )
             order.message_post(
-                body=f"Order approved for confirmation by {self.env.user.name}."
+                body=f"Order approved for confirmation by {self.env.user.name}.",
+                subtype_xmlid="mail.mt_note",
+                email_from=self.env.user.email or self.env.company.email or "erp@karsaniaga.co.id",
             )
 
     def action_confirm(self):

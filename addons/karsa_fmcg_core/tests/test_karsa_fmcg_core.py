@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from odoo import fields
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase, tagged
 
 
@@ -181,3 +181,43 @@ class TestKarsaFmcgCore(TransactionCase):
         picking.move_line_ids[0].lot_id = fresh_lot.id
         picking.button_validate()
         self.assertEqual(picking.state, "done")
+
+    def test_04_rbac_only_sale_manager_can_approve(self):
+        salesperson = self.env["res.users"].create(
+            {
+                "name": "Regular Sales Rep",
+                "login": "karsa_sales_rep",
+                "email": "salesrep@karsaniaga.co.id",
+                "groups_id": [(6, 0, [self.env.ref("sales_team.group_sale_salesman").id])],
+            }
+        )
+        manager = self.env["res.users"].create(
+            {
+                "name": "Sales Manager",
+                "login": "karsa_sales_mgr",
+                "email": "manager@karsaniaga.co.id",
+                "groups_id": [(6, 0, [self.env.ref("sales_team.group_sale_manager").id])],
+            }
+        )
+        order = self.env["sale.order"].create(
+            {
+                "partner_id": self.partner.id,
+                "order_line": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": self.product.id,
+                            "product_uom_qty": 3.0,
+                            "price_unit": 10000000.0,
+                        },
+                    )
+                ],
+            }
+        )
+        with self.assertRaises(AccessError):
+            order.with_user(salesperson).action_approve_order()
+
+        order.with_user(manager).action_approve_order()
+        self.assertTrue(order.karsa_is_approved)
+        self.assertEqual(order.karsa_approved_by_id, manager)

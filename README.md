@@ -5,6 +5,12 @@
 <h1 align="center">Karsa ERP — Omnichannel FMCG &amp; Distribution ERP</h1>
 
 <p align="center">
+  <a href="https://github.com/Douzxy/karsa-erp/actions/workflows/ci.yml">
+    <img src="https://github.com/Douzxy/karsa-erp/actions/workflows/ci.yml/badge.svg" alt="Karsa ERP CI"/>
+  </a>
+</p>
+
+<p align="center">
   Production-grade ERP platform built on <strong>Odoo 18 Community</strong>, <strong>OWL 2</strong>, <strong>Python</strong>, and <strong>PostgreSQL 16</strong> for Indonesian FMCG &amp; multi-channel distribution (<strong>PT Karsa Niaga Nusantara</strong>).
 </p>
 
@@ -37,11 +43,11 @@ Minimalist corporate login screen with deterministic vector branding (`branding/
 ![Karsa ERP Branded Login](./docs/screenshots/01-login-branded.png)
 
 ### Karsa Executive Command Center (`/` after login)
-Real-time OWL 2 dashboard set as the default home view — live confirmed IDR revenue, orders awaiting manager approval, ready deliveries, FEFO/BPOM batch expiry alerts, procurement pipeline, and omnichannel sync status with 1-click drill-downs.
+Real-time OWL 2 dashboard set as the default home view — live confirmed IDR revenue, orders awaiting manager approval, ready deliveries, FEFO/BPOM batch expiry alerts, Chart.js revenue-by-channel &amp; batch-health analytics, and omnichannel sync status with 1-click drill-downs.
 ![Karsa Executive Command Center](./docs/screenshots/02-executive-dashboard.png)
 
 ### Sales Approval Gate (`sale.order`)
-Orders reaching `Rp 25.000.000` (or manually flagged) automatically require Manager Sign-off (`Approve Order`) before `action_confirm()` can proceed, tracked in the Chatter audit trail.
+Orders reaching `Rp 25.000.000` (or manually flagged) automatically require `Sales Manager` RBAC sign-off (`Approve Order`, restricted to `sales_team.group_sale_manager`) before `action_confirm()` can proceed, tracked in the Chatter audit trail.
 ![Karsa Sales Order Manager Approval Gate](./docs/screenshots/03-sales-approval-gate.png)
 
 ### Warehouse QC, Courier Tracking &amp; FEFO Guard (`stock.picking`)
@@ -68,9 +74,9 @@ Print-ready delivery note bound to `stock.picking` showing courier, AWB number, 
 | Module | Key Capabilities |
 |---|---|
 | **[karsa_branding](addons/karsa_branding)** | Deterministic geometric vector brand assets (`branding/`), PT Karsa Niaga Nusantara company profile, IDR (`Rp`) currency setup, custom title/favicon, native Odoo 18 UI theme, and branded login layout. |
-| **[karsa_fmcg_core](addons/karsa_fmcg_core)** | B2B/Modern Trade channel classification (`res.partner`), brand line &amp; BPOM category (`product.template`), `>= Rp 25M` Sales Manager approval gate (`sale.order`), procurement urgency (`purchase.order`), Warehouse QC + FEFO expired-batch validation block (`stock.picking`, `stock.lot`), 13–16 digit Faktur Pajak constraint (`account.move`), QWeb PDF **Surat Jalan**, and realistic Indonesian FMCG seed data. |
+| **[karsa_fmcg_core](addons/karsa_fmcg_core)** | B2B/Modern Trade channel classification (`res.partner`), brand line &amp; BPOM category (`product.template`), `>= Rp 25M` Sales Manager RBAC approval gate (`sale.order`, restricted to `sales_team.group_sale_manager`), procurement urgency (`purchase.order`), Warehouse QC + FEFO expired-batch validation block (`stock.picking`, `stock.lot`), 13–16 digit Faktur Pajak constraint (`account.move`), QWeb PDF **Surat Jalan**, and realistic Indonesian FMCG seed data. |
 | **[karsa_omnichannel_connector](addons/karsa_omnichannel_connector)** | Public REST API &amp; HMAC-SHA256 webhook controller (`api_v1.py`) with `X-API-Key` auth and idempotent order ingestion (`karsa_external_order_id`), outbound async sync queue (`karsa.sync.job`), `ir.cron` retry backoff, and full audit trail (`karsa.integration.log`). |
-| **[karsa_executive_dashboard](addons/karsa_executive_dashboard)** | Native Odoo 18 OWL 2 client action (`karsa_executive_dashboard.main`) backed by `karsa.dashboard.service`, automatically assigned as `admin`'s default home view. |
+| **[karsa_executive_dashboard](addons/karsa_executive_dashboard)** | Native Odoo 18 OWL 2 client action (`karsa_executive_dashboard.main`) backed by `karsa.dashboard.service`, featuring interactive Chart.js analytics (`web.chartjs_lib`) and automatically assigned as `admin`'s default home view. |
 
 ---
 
@@ -149,7 +155,7 @@ EOF
 
 ## Automated Tests
 
-All 4 modules include `TransactionCase` and `HttpCase` tests covering branding/login HTML, IDR currency, Rp 25M approval blocking, QC &amp; expired-lot shipment guards, Faktur Pajak constraints, async retry backoff, HMAC webhook verification, idempotency, and dashboard KPI aggregation:
+All 4 modules include `TransactionCase` and `HttpCase` tests covering branding/login HTML, IDR currency, Rp 25M approval blocking, `Sales Manager` RBAC enforcement, QC &amp; expired-lot shipment guards, Faktur Pajak constraints, async retry backoff, HMAC webhook verification, idempotency, and dashboard KPI/chart aggregation:
 
 ```bash
 docker compose exec -T odoo odoo --http-port=8079 --gevent-port=8082 -d karsa_prod \
@@ -158,7 +164,7 @@ docker compose exec -T odoo odoo --http-port=8079 --gevent-port=8082 -d karsa_pr
   --stop-after-init
 ```
 
-Verified result: **`0 failed, 0 error(s) of 9 tests`** (21 test assertions/sub-checks across all 4 modules).
+Verified result: **`0 failed, 0 error(s) of 10 tests`** (22 test assertions/sub-checks across all 4 modules; automatically run in [GitHub Actions CI](.github/workflows/ci.yml)).
 
 ---
 
@@ -186,7 +192,6 @@ Verified result: **`0 failed, 0 error(s) of 9 tests`** (21 test assertions/sub-c
 
 ## Roadmap (Optional Production Enhancements)
 
-- **GitHub Actions CI:** Run Odoo 18 + PostgreSQL 16 automated test tags on every pull request.
 - **Indonesian Tax &amp; e-Faktur CSV Export:** Pre-configured PPN 11%/12% tax presets and DJP e-Faktur export wizard.
-- **Dashboard Charts:** Add 30-day revenue and channel breakdown charts (`Chart.js`) inside `karsa_executive_dashboard`.
-- **RBAC Group Enforcement:** Restrict `Approve Order` button strictly to `sales_team.group_sale_manager` and separate Warehouse Operator vs QA Inspector roles.
+- **Warehouse Operator vs. QA Inspector RBAC:** Separate warehouse validation and QC sign-off user groups.
+- **Managed Cloud Deployment:** Deploy 24/7 to Oracle Cloud Always Free / VPS with automated SSL &amp; off-site backups.

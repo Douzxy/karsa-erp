@@ -41,6 +41,9 @@ class KarsaDashboardService(models.AbstractModel):
                 ("expiration_date", "<=", soon_cutoff),
             ]
         )
+        healthy_lot_count = StockLot.search_count(
+            [("expiration_date", ">", soon_cutoff)]
+        )
 
         open_po_count = self.env["purchase.order"].search_count(
             [("state", "in", ("draft", "sent", "to approve", "purchase"))]
@@ -52,6 +55,44 @@ class KarsaDashboardService(models.AbstractModel):
 
         Log = self.env["karsa.integration.log"]
         sync_success_count = Log.search_count([("state", "=", "success")])
+
+        # Chart 1: Revenue & Pipeline by Channel
+        channel_labels_map = [
+            ("mt_modern_trade", "Modern Trade"),
+            ("gt_distributor", "General Trade"),
+            ("ecommerce", "E-Commerce"),
+            ("reseller", "Reseller"),
+            ("direct", "Direct B2C"),
+        ]
+        channel_totals = {
+            key: {"confirmed": 0.0, "pending": 0.0} for key, _ in channel_labels_map
+        }
+        for order in SaleOrder.search([("state", "!=", "cancel")]):
+            ch = order.karsa_external_channel or order.karsa_channel or "direct"
+            if ch not in channel_totals:
+                ch = "ecommerce" if ch in ("shopee", "tokopedia") else "direct"
+            if order.state == "sale":
+                channel_totals[ch]["confirmed"] += order.amount_total
+            else:
+                channel_totals[ch]["pending"] += order.amount_total
+
+        active_channels = [
+            (key, label)
+            for key, label in channel_labels_map
+            if channel_totals[key]["confirmed"] > 0
+            or channel_totals[key]["pending"] > 0
+            or key in ("mt_modern_trade", "gt_distributor", "ecommerce")
+        ]
+        revenue_by_channel = {
+            "labels": [label for _, label in active_channels],
+            "confirmed": [channel_totals[key]["confirmed"] for key, _ in active_channels],
+            "pending": [channel_totals[key]["pending"] for key, _ in active_channels],
+        }
+
+        batch_health = {
+            "labels": ["Healthy (>30d)", "Expiring <=30d", "Expired"],
+            "values": [healthy_lot_count, expiring_soon_lot_count, expired_lot_count],
+        }
 
         recent_orders = [
             {
@@ -111,6 +152,10 @@ class KarsaDashboardService(models.AbstractModel):
                 "sync_pending_count": sync_pending_count,
                 "sync_failed_count": sync_failed_count,
                 "sync_success_count": sync_success_count,
+            },
+            "charts": {
+                "revenue_by_channel": revenue_by_channel,
+                "batch_health": batch_health,
             },
             "recent_orders": recent_orders,
             "expiry_watchlist": expiry_watchlist,

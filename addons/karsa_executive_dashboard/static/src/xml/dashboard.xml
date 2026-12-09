@@ -77,6 +77,32 @@
                 </div>
             </div>
 
+            <!-- Visual Analytics Charts -->
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-lg-7">
+                    <div class="karsa_panel">
+                        <div class="karsa_panel_header">
+                            <h5 class="mb-0">Sales Revenue &amp; Pipeline by Channel (IDR)</h5>
+                            <span class="text-muted small">Confirmed vs. Pending Approval</span>
+                        </div>
+                        <div class="karsa_chart_wrap">
+                            <canvas t-ref="channelChart"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-5">
+                    <div class="karsa_panel">
+                        <div class="karsa_panel_header">
+                            <h5 class="mb-0">FEFO Batch Expiry Health</h5>
+                            <span class="text-muted small">Active Stock Lots</span>
+                        </div>
+                        <div class="karsa_chart_wrap">
+                            <canvas t-ref="expiryChart"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Operational Panels -->
             <div class="row g-3">
                 <div class="col-12 col-lg-7">

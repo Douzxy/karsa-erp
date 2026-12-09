@@ -1,0 +1,48 @@
+name: Karsa ERP CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate shell scripts and XML syntax
+        run: |
+          bash -n scripts/backup.sh scripts/rollback.sh
+          python3 -c '
+          import glob, xml.etree.ElementTree as ET
+          for p in glob.glob("addons/**/*.xml", recursive=True):
+              ET.parse(p)
+          print("All XML files valid")
+          '
+
+      - name: Start PostgreSQL service
+        run: |
+          cp .env.example .env
+          docker compose up -d db --wait
+
+      - name: Initialize fresh CI database with Karsa ERP addons
+        run: |
+          docker compose run --rm --no-deps -T odoo odoo --no-http -d karsa_ci \
+            -i karsa_branding,karsa_fmcg_core,karsa_omnichannel_connector,karsa_executive_dashboard \
+            --stop-after-init --without-demo=all
+
+      - name: Run full unit and HTTP webhook test suite
+        run: |
+          docker compose run --rm --no-deps -T odoo odoo --http-port=8079 --gevent-port=8082 -d karsa_ci \
+            -u karsa_branding,karsa_fmcg_core,karsa_omnichannel_connector,karsa_executive_dashboard \
+            --test-tags /karsa_branding,/karsa_fmcg_core,/karsa_omnichannel_connector,/karsa_executive_dashboard \
+            --stop-after-init
+
+      - name: Cleanup Docker resources
+        if: always()
+        run: docker compose down -v

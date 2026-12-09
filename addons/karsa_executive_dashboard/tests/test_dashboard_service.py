@@ -19,3 +19,13 @@ class TestKarsaDashboardService(TransactionCase):
         self.assertTrue(len(data["recent_orders"]) >= 3)
         self.assertTrue(len(data["expiry_watchlist"]) >= 2)
         self.assertTrue(len(data["recent_logs"]) >= 2)
+
+        charts = data["charts"]
+        rev_chart = charts["revenue_by_channel"]
+        self.assertTrue(len(rev_chart["labels"]) >= 3)
+        self.assertEqual(len(rev_chart["labels"]), len(rev_chart["confirmed"]))
+        self.assertEqual(len(rev_chart["labels"]), len(rev_chart["pending"]))
+
+        batch_chart = charts["batch_health"]
+        self.assertEqual(len(batch_chart["labels"]), 3)
+        self.assertEqual(len(batch_chart["values"]), 3)
